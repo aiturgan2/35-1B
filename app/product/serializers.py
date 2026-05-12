@@ -1,75 +1,37 @@
 from rest_framework import serializers
 
-from app.product.models import Category, Types, ProductImage, Product
+from app.product.models import Product, Order
 
-class CategorySerializers(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ['id', 'title', 'image', 'crated_at']
-
-class TypesSerilaizers(serializers.ModelSerializer):
-    class Meta:
-        model = Types
-        fields = ['id', 'title', 'description', 'category', 'crated_at']
-
-class ProductImageSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
-
-    class Meta:
-        model = ProductImage
-        fields = ['id', 'image', 'product']
-
-    def get_image(self, obj):
-        requets = self.context.get("request")
-        url = obj.image.url
-        return request.build_absolute_url(url) if request else url
 
 class ProductSerializer(serializers.ModelSerializer):
-    first_image = serializers.SerializerMethodField()
-    images = ProductImageSerializer(many=True, read_only=True)
+    seller_email = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = [
-            'id', 'uuid', 'title', 'description',
-            'category', 'types_product', 'created_at', 
-            'price', 'first_image', 'images'
-        ]
+        fields = ['id', 'name', 'description', 'price', 'seller_email', 'created_at']
 
-    def get_first_image(self, obj):
-        fierts_img = obj.images.first()
-        if fierts_img and fierts_img.image:
-            request = self.context.get("request")
-            url = fierts_img.image.url
-            return request.build_absolute_uri(url) if request else url
-        return None
+    def get_seller_email(self, obj):
+        return obj.seller.email if obj.seller else None
 
-class ProductCreateSerializers(serializers.ModelSerializer):
+
+class ProductCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = [
-            "title", "description", "category",
-            'types_product', 'price', 'is_active'
-        ]
+        fields = ['id', 'name', 'description', 'price', 'created_at']
+        read_only_fields = ['id', 'created_at']
 
-    def validate_price(self, value : str):
-        try:
-            num = float(value.replace(",", "."))
-        except ValueError:
-            raise serializers.ValidationError("price должен быть числом (1,99б 1.99)")
 
-        if num <= 0:
-            raise serializers.ValidationError("price должен быть больше 0")
+class OrderSerializer(serializers.ModelSerializer):
+    product_name = serializers.SerializerMethodField()
+    buyer_email = serializers.SerializerMethodField()
 
-        return value
+    class Meta:
+        model = Order
+        fields = ['id', 'product', 'product_name', 'buyer_email', 'quantity', 'created_at']
+        read_only_fields = ['product_name', 'buyer_email', 'created_at']
 
-    def validate(self, attrs):
-        category = attrs.get("category") or getattr(self.instance, "category", None)
-        types_product = attrs.get("types_product") or getattr(self.instance, "types_product", None)
+    def get_product_name(self, obj):
+        return obj.product.name if obj.product else None
 
-        if category and types_product and types_product.category_id != category.id:
-            raise serializers.ValidationError({
-                "types_product" : "Этот тип не принадлежит выбранной категории!"  
-            })
-
-        return attrs
+    def get_buyer_email(self, obj):
+        return obj.buyer.email if obj.buyer else None

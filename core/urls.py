@@ -23,11 +23,10 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("api/v1/product/", include("app.product.urls")),
-    path("api/v1/users/", include("users.urls")),
-
-    path("token/", TokenObtainPairView.as_view(), name='token'),
-    path("token-refresh/", TokenRefreshView.as_view(), name='token-refresh'),
+    path('', include('users.urls')),
+    path('', include('app.product.urls')),
+    path('login/', TokenObtainPairView.as_view(), name='login'),
+    path('token-refresh/', TokenRefreshView.as_view(), name='token-refresh'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

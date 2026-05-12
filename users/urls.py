@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import RegisterAPIVIew, ProfileAPIVIew
+from .views import RegisterAPIView, ProfileAPIView
 
 urlpatterns = [
-    path("register", RegisterAPIVIew.as_view(), name='register'),
-    path("profile", ProfileAPIVIew.as_view(), name='profile'),
+    path('register/', RegisterAPIView.as_view(), name='register'),
+    path('profile/', ProfileAPIView.as_view(), name='profile'),
 ]
